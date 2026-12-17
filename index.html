@@ -377,7 +377,7 @@ html.rm .reel{overflow-x:auto}html.rm .reel-track{animation:none}html.rm .show .
   .show.wide .picks{position:static;translate:none;max-width:none;padding:1rem var(--pad) 3rem}
   .hero .bg img{object-position:52% 50%}
 }
-/* calm mode for visitors who ask for less motion; add ?motion to the address to see everything move */
+/* calm mode: only used if <html> gets class rm (currently off for everyone, by the user's choice) */
 html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
 html.rm .duo .pane{transition:flex-grow 1.1s cubic-bezier(.65,0,.25,1)!important}
 html.rm .duo .pane img{transition:filter 1.1s cubic-bezier(.65,0,.25,1)!important}
@@ -385,7 +385,7 @@ html.rm .hero h1 .ch,html.rm .hero .sub,html.rm .panel h2 .ch{opacity:1;transfor
 html.rm .w>span{transform:none}
 html.rm .reveal{clip-path:none;opacity:1;transform:none}
 </style>
-<script>if (matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion\b/.test(location.search)) document.documentElement.classList.add('rm');</script>
+<!-- full motion for everyone (the user's choice); add class="rm" to <html> to get the calm version back -->
 </head>
 <body>
 
