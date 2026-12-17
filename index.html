@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PORTFOLIO (sample C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Sample C: dark, grainy, cinematic. Inspired by propagande.studio (grain, light beams, rough display type, corner meta). */
+:root{
+  --ink:#040807; --ink-2:#0a1312; --paper:#ecefe9; --dim:#9aa6a3; --beam:#2f7d86;
+  --f:"Schibsted Grotesk",system-ui,sans-serif;
+  --fp:"Inter",system-ui,sans-serif; /* paragraphs */
+  --pad:clamp(.9rem,1.6vw,1.4rem);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{font:600 1rem/1.4 var(--f);color:var(--paper);background:var(--ink);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--paper);color:var(--ink)}
+:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+.meta{font:600 .78rem/1.25 var(--f);text-transform:uppercase;letter-spacing:.01em}
+.dim{color:var(--dim)}
+.scr{padding:0 .15em;margin:0 -.15em;transition:background .2s,color .2s}
+.scr:hover,.scr:focus-visible{background:var(--paper);color:var(--ink)}
+
+/* ---------- atmosphere: light beams + film grain ---------- */
+.beams{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.9}
+/* --glow is set from the current section's color by the scroll script */
+.beams i{position:absolute;display:block;border-radius:50%;
+  background:radial-gradient(closest-side,rgb(var(--glow,120 190 195) / .55),rgb(var(--glow,120 190 195) / .16) 55%,transparent);
+  transform-origin:center;will-change:transform}
+.beams i:nth-child(1){width:70vw;height:22vw;left:20%;top:30%;rotate:-28deg;animation:drift 22s var(--ease) infinite alternate}
+.beams i:nth-child(2){width:55vw;height:14vw;left:-5%;top:62%;rotate:-18deg;opacity:.6;animation:drift 30s ease-in-out infinite alternate-reverse}
+.beams i:nth-child(3){width:30vw;height:60vw;left:62%;top:-10%;rotate:12deg;opacity:.35;animation:drift 26s ease-in-out infinite alternate}
+/* light that trails the cursor, like a torch over the grain */
+.lamp{position:absolute;left:0;top:0;width:34vw;height:34vw;margin:-17vw 0 0 -17vw;border-radius:50%;opacity:0;transition:opacity .6s;
+  background:radial-gradient(closest-side,rgb(var(--glow,120 190 195) / .75),rgb(var(--glow,120 190 195) / .2) 55%,transparent);will-change:transform}
+@keyframes drift{to{transform:translate3d(6vw,-4vw,0) scale(1.15)}}
+.grain{position:fixed;inset:-50%;z-index:50;pointer-events:none;opacity:.16;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}
+  60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* ---------- fixed corner labels ---------- */
+.corner{position:fixed;z-index:40;padding:var(--pad);mix-blend-mode:difference;color:#fff}
+.corner.tr{display:flex;align-items:center;gap:clamp(1rem,2vw,1.6rem)}
+.corner .snd-top{display:inline-flex;align-items:center;gap:.5rem;min-height:36px;margin:0;padding:0 .2rem;border:0;border-radius:0;background:none;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:.8em}
+.eq i{display:block;width:2px;height:30%;background:currentColor;transition:height .3s}
+.snd-top[aria-pressed="true"] .eq i{height:60%}.snd-top[aria-pressed="true"] .eq i:nth-child(2){height:100%}.snd-top[aria-pressed="false"] .eq i{height:22%}
+.snd-top[aria-pressed="true"] .eq i{animation:eq .9s ease-in-out infinite alternate}
+.snd-top[aria-pressed="true"] .eq i:nth-child(2){animation-delay:-.3s}.snd-top[aria-pressed="true"] .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{from{height:25%}to{height:100%}}
+.tl{top:0;left:0;display:flex;gap:clamp(1rem,8vw,9rem)}
+.tr{top:0;right:0}
+.bl{bottom:0;left:0}
+.br{bottom:0;right:0;font-variant-numeric:tabular-nums}
+.tl .desc{max-width:22ch}
+.tr a{position:relative}
+.tr a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.tr a:hover::after{transform:scaleX(1);transform-origin:left}
+.count{display:inline-block;overflow:hidden;height:1.25em;vertical-align:bottom}
+.count span{display:block;transition:transform .6s var(--ease)}
+
+main,footer{position:relative;z-index:1}
+
+/* ---------- rough display type ---------- */
+.rough{font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.8}
+
+/* ---------- hero ---------- */
+/* the printed teeth are the title (like the reference): the h1 stays for screen readers, a small line sits on top */
+.hero{height:100svh;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:clamp(5.5rem,13vh,7rem);position:relative;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-1;animation:settle 2.4s var(--ease) backwards}
+.hero .bg img,.hero .bg canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+/* the canvas takes over once WebGL has the image; the img stays for screen readers and as the fallback */
+.hero .bg.live img{opacity:0}
+@keyframes settle{from{transform:scale(1.12);filter:blur(8px)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(26,7,6,.55),transparent 22%,transparent 80%,rgba(26,7,6,.85))}
+.hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero h1 .ch{display:inline-block;transform:translateY(110%);opacity:0;animation:rise 1.4s var(--ease) forwards}
+@keyframes rise{to{transform:none;opacity:1}}
+.hero .sub{order:-1;text-align:center;opacity:0;animation:fade 1.2s .9s var(--ease) forwards}
+@keyframes fade{to{opacity:1}}
+
+/* ---------- intro statement ---------- */
+.intro{min-height:100svh;display:grid;align-content:center;padding:18vh var(--pad);position:relative}
+.intro .lbl{display:flex;gap:2rem;margin-bottom:2.5rem}
+.statement{font:400 clamp(1.6rem,3.5vw,3.2rem)/1.15 var(--fp);letter-spacing:-.025em;max-width:28ch}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.in .w>span{transform:none}
+
+/* ---------- index ---------- */
+.index{padding:10vh var(--pad);display:grid;grid-template-columns:minmax(6rem,1fr) 3fr;gap:1rem 2rem}
+.index ol{list-style:none;border-top:1px solid rgba(236,239,233,.25)}
+.index a{display:grid;grid-template-columns:3rem 1fr auto;align-items:baseline;gap:1rem;padding:.9rem 0;border-bottom:1px solid rgba(236,239,233,.25);min-height:44px;transition:padding .5s var(--ease),color .3s}
+.index a .t{font:800 clamp(1.4rem,3.2vw,2.6rem)/1 var(--f);letter-spacing:-.03em;text-transform:uppercase}
+.index a:hover{padding-left:1rem;color:#fff}
+
+/* ---------- project panels ---------- */
+.project{position:relative}
+.panel{position:relative;height:100svh;min-height:32rem;overflow:hidden;isolation:isolate;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+.panel .bg{position:absolute;inset:-12% 0;z-index:-1}
+.panel .bg img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.panel::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,8,7,.55),transparent 35%,transparent 65%,rgba(4,8,7,.8))}
+/* 10vw keeps the longest title (ILLUSTRATION) on one line */
+.panel h2{position:absolute;left:var(--pad);top:clamp(4rem,12vh,8rem);font-size:clamp(2.2rem,10vw,13rem);white-space:nowrap}
+.panel h2{clip-path:inset(-40% -5% 0 -5%)}
+.panel h2 .ch{display:inline-block;transform:translateY(105%);transition:transform 1.2s var(--ease)}
+.project.in .panel h2 .ch{transform:none}
+.panel .row{position:absolute;left:0;right:0;bottom:2.4rem;padding:var(--pad);/* sits above the fixed (Scroll) and /00 corners */display:flex;flex-wrap:wrap;gap:.5rem 2.25rem;align-items:baseline}
+.panel .row .see{margin-left:auto}
+.panel .row b{font-weight:600;color:var(--paper)}
+.panel .row span.k{color:var(--dim);margin-right:.4rem}
+/* hover thumbnail strip (desktop) */
+.thumbs{position:absolute;top:0;left:50%;translate:-50% 0;display:flex;gap:.6rem;padding-top:var(--pad);pointer-events:none}
+.thumbs img{width:clamp(3.5rem,6vw,5.5rem);aspect-ratio:4/5;object-fit:cover;opacity:0;transform:translateY(-120%);transition:transform .7s var(--ease),opacity .5s}
+.project.in .thumbs img{opacity:1;transform:none;transition-delay:calc(.5s + var(--i,0) * .06s)}
+@media (hover:hover){
+  .panel:hover .thumbs img{opacity:1;transform:none}
+  .panel:hover .thumbs img:nth-child(2){transition-delay:.04s}.panel:hover .thumbs img:nth-child(3){transition-delay:.08s}
+  .panel:hover .thumbs img:nth-child(4){transition-delay:.12s}.panel:hover .thumbs img:nth-child(5){transition-delay:.16s}
+}
+
+/* ---------- work under each panel ---------- */
+.work{padding:clamp(3rem,8vh,6rem) var(--pad) clamp(5rem,14vh,9rem);display:grid;grid-template-columns:minmax(6rem,1fr) 3fr;gap:2rem}
+.work .side{position:sticky;top:5rem;align-self:start}
+.work .side,.show-note>.meta{font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.2;letter-spacing:.02em}
+.work p.lede{font:400 clamp(1.1rem,1.6vw,1.4rem)/1.38 var(--fp);letter-spacing:-.01em;max-width:38ch;margin-bottom:2rem}
+.work .note{color:var(--dim)}
+.grid{display:grid;gap:clamp(.5rem,1vw,.9rem)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.reveal{clip-path:inset(12% 0 12% 0);opacity:0;transform:scale(1.04);transition:clip-path 1.2s var(--ease),opacity .8s var(--ease),transform 1.4s var(--ease)}
+.reveal.in{clip-path:inset(0);opacity:1;transform:none}
+.zoom{cursor:zoom-in}
+
+/* sideways strips with buttons */
+.strip-wrap{position:relative}
+.strip{display:flex;gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:.25rem}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:0 0 min(85%,40rem);scroll-snap-align:start}
+.strip.pages img{flex-basis:min(62%,20rem)}
+.strip-nav{display:flex;gap:.5rem;margin-top:1rem}
+.strip-nav button{min-width:44px;min-height:44px;padding:0 1rem;border:1px solid rgba(236,239,233,.35);border-radius:999px;transition:background .3s,color .3s}
+.strip-nav button:hover{background:var(--paper);color:var(--ink)}
+
+/* banner reels (Lytrowear, menu): loop sideways, stop under the pointer */
+.work.tight{padding-bottom:clamp(2rem,5vh,3rem)}
+.work.tight .lede{margin:0}
+.reel{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.reel-track{display:flex;gap:1rem;width:max-content;animation:slide 70s linear infinite}
+.reel:hover .reel-track,.reel:focus-within .reel-track{animation-play-state:paused}
+.reel img{height:clamp(14rem,30vw,26rem);width:auto;border-radius:6px}
+.reel.pages{margin-bottom:clamp(5rem,14vh,9rem)}
+.reel.pages .reel-track{animation-duration:55s}
+.reel.pages img{height:clamp(22rem,46vw,40rem);border-radius:3px}
+/* Lytrowear: paper cut-outs scattered over the reel's lower edge, some on the banners, some hanging off */
+main{overflow-x:clip} /* cut-outs and tilted stickers may hang past the edge; never scroll sideways */
+.ly-wall{position:relative;padding-bottom:clamp(8rem,15vw,14rem);margin-bottom:clamp(3rem,8vh,6rem)}
+.ly-wall .cuts{position:absolute;inset:0;pointer-events:none}
+.ly-wall .cut{position:absolute;left:var(--x);top:var(--y);width:calc(var(--w) * 1.35);height:auto;translate:calc(-50% + var(--dx,0px)) calc(-50% + var(--dy,0px));cursor:grab;touch-action:none;rotate:var(--r);pointer-events:auto;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) drop-shadow(0 14px 16px rgba(0,0,0,.45));transition:rotate .5s var(--ease),scale .5s var(--ease)}
+.ly-wall .cut:hover,.ly-wall .cut:focus-visible{scale:1.12;rotate:0deg;z-index:2}
+.ly-wall .cut.held{cursor:grabbing;scale:1.16;rotate:0deg;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+/* social: the tall case-study board fills the left; posts and banners are laid out on the right */
+.social{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);gap:clamp(.8rem,1.6vw,1.4rem);padding:0 var(--pad) clamp(5rem,14vh,9rem);align-items:stretch}
+/* the board fills its column to the height of the posts; the column ratio is set so it barely crops */
+.social .board{position:relative}.social .board img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:top}
+.social img{display:block;width:100%;height:auto;border-radius:4px}
+.social .posts{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.6rem,1.2vw,1rem)}
+.social .posts .wide{grid-column:1/-1}
+.social .posts .three{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:inherit}
+/* Lottie-style viewer: one image fills the frame, thumbnails along the bottom; hovering one melts the frame into it */
+.show{position:relative;height:100svh;min-height:34rem;overflow:hidden;isolation:isolate;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+.show.wide{width:100%;height:auto;aspect-ratio:1800/703;min-height:72svh;max-height:100svh}
+.show .stage{position:absolute;inset:0;z-index:-1}
+.show .stage img,.show .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)}
+.show .stage canvas{pointer-events:none}
+.show .stage.live img{opacity:0}
+.show::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,rgba(4,6,6,.7),transparent 38%),linear-gradient(0deg,rgba(4,6,6,.55),transparent 28%)}
+.show-note{position:absolute;left:var(--pad);top:clamp(4.5rem,11vh,6.5rem);max-width:min(36ch,60%)}
+.show-note .meta{margin-bottom:.8rem}.show-note .meta span{margin-right:1.2rem}
+.show-note .lede{font:400 clamp(1rem,1.4vw,1.25rem)/1.4 var(--fp);letter-spacing:-.01em;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.show-note .note{color:rgba(236,239,233,.62)}
+.show .picks{position:absolute;left:50%;bottom:clamp(2.6rem,6vh,3.6rem);translate:-50% 0;display:flex;gap:.55rem;align-items:flex-end;max-width:calc(100% - 2 * var(--pad));overflow-x:auto;padding:1rem .8rem .2rem;scrollbar-width:none}
+.show .picks::-webkit-scrollbar{display:none}
+.show .picks button{position:relative;flex:none;width:clamp(3rem,5.4vw,5.2rem);aspect-ratio:1;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;opacity:.78;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);transition:scale .45s var(--ease),opacity .3s,border-color .3s,margin .45s var(--ease)}
+.show.wide .picks button{width:clamp(5rem,8.4vw,8.4rem);aspect-ratio:1800/703;border-radius:8px}
+.show .picks button:hover,.show .picks button:focus-visible{opacity:1}
+.show .picks button[aria-current="true"]{scale:1.22;opacity:1;border-color:rgba(255,255,255,.9);margin:0 .6rem;transform-origin:50% 100%}
+.show .picks img{width:100%;height:100%;object-fit:cover}
+/* progress line on the current thumbnail; when it fills, the next one plays. Paused while you're in the frame */
+.show .picks button[aria-current="true"]::after{content:"";position:absolute;left:12%;right:12%;bottom:8%;height:2px;border-radius:2px;background:#fff;transform-origin:left;animation:prog 6s linear forwards}
+.show:hover .picks button::after,.show:focus-within .picks button::after{animation-play-state:paused}
+@keyframes prog{from{transform:scaleX(0)}to{transform:none}}
+
+/* logos: marquee panel + wall */
+.logo-panel .row{top:clamp(4.5rem,11vh,6.5rem);bottom:auto;padding-top:0;font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.2;gap:.4rem 2.25rem;letter-spacing:.02em}
+.panel.logo-panel{background:transparent;height:clamp(24rem,56svh,34rem);min-height:0;-webkit-mask-image:none;mask-image:none}
+.panel.logo-panel::after{display:none} /* no dark band: the marquee runs straight into the sticker sheet */
+.marquee{position:absolute;inset:0;z-index:-1;display:grid;align-content:end;padding-bottom:9vh;gap:4vh;opacity:.55}
+.marquee .track{display:flex;gap:6vw;width:max-content;animation:slide 40s linear infinite}
+.marquee .track.rev{animation-direction:reverse;animation-duration:52s}
+.marquee img{height:clamp(4rem,11vh,7rem);width:auto}
+@keyframes slide{to{transform:translateX(-50%)}}
+/* blueprint lines straight on the page colour, fading out at the edges; full width */
+.mat{position:relative;height:clamp(40rem,112vh,62rem);margin:0 0 clamp(4rem,10vh,7rem);user-select:none;-webkit-user-select:none}
+.mat::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(236,239,233,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(236,239,233,.13) 1px,transparent 1px),
+    linear-gradient(rgba(236,239,233,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(236,239,233,.05) 1px,transparent 1px),
+    linear-gradient(45deg,transparent calc(50% - .5px),rgba(236,239,233,.08) 50%,transparent calc(50% + .5px)),
+    linear-gradient(-45deg,transparent calc(50% - .5px),rgba(236,239,233,.08) 50%,transparent calc(50% + .5px));
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px,100% 100%,100% 100%;background-position:center;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 55%,transparent 100%)}
+/* drafting marks: a centre circle and crosshair */
+.mat::before{content:"";position:absolute;left:50%;top:50%;z-index:0;width:min(60vw,40rem);aspect-ratio:1;translate:-50% -50%;border:1px dashed rgba(236,239,233,.22);border-radius:50%;
+  background:linear-gradient(rgba(236,239,233,.18),rgba(236,239,233,.18)) center/1px 100% no-repeat,linear-gradient(rgba(236,239,233,.18),rgba(236,239,233,.18)) center/100% 1px no-repeat}
+.mat-l,.mat-r{position:absolute;top:1.5rem;z-index:1;color:var(--paper)}
+.mat-l{left:var(--pad)}.mat-r{right:var(--pad);text-align:right}
+.mat-l span,.mat-r span{opacity:.6}
+.snd{margin-top:.6rem;min-height:44px;padding:0 1rem;border:1px solid rgba(236,239,233,.35);border-radius:999px;font:inherit;text-transform:inherit;letter-spacing:inherit}
+.snd:hover{background:var(--paper);color:var(--ink)}
+/* die-cut stickers: the art is the shape, sized so every sticker has a similar area */
+.sticker{--u:clamp(4.8rem,7.4vw,7.6rem);position:absolute;left:var(--x);top:var(--y);z-index:2;width:calc(var(--u) * var(--s));translate:-50% -50%;rotate:var(--r);
+  padding:0;border:0;background:none;cursor:grab;touch-action:none;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 8px 9px rgba(0,0,0,.35));transition:rotate .4s var(--ease),scale .4s var(--ease),filter .4s var(--ease)}
+.sticker .face{display:block;position:relative}
+.sticker .face img{display:block;width:100%;height:auto;pointer-events:none;transition:opacity .3s}
+/* the peeled-back corner: the sticker's white backing, mirrored over the fold (set by script) */
+.sticker .flap{position:absolute;inset:0;display:none;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)) drop-shadow(0 6px 6px rgba(0,0,0,.22))}
+.sticker .flap i{position:absolute;inset:0;background:linear-gradient(var(--ga,135deg),#d6d3cb,#f3f1eb 45%,#fff 72%,#e4e1da);
+  -webkit-mask:var(--img) 0 0/100% 100% no-repeat;mask:var(--img) 0 0/100% 100% no-repeat}
+.sticker:hover,.sticker:focus-visible{scale:1.06;rotate:calc(var(--r) * .4)}
+.sticker.held{cursor:grabbing;scale:1.06;rotate:0deg;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) drop-shadow(0 26px 22px rgba(0,0,0,.45))}
+.sticker:focus-visible{outline:2px solid #fff;outline-offset:6px}
+/* the work: a big line with the services rolling past beside it */
+.wt{display:flex;align-items:center;gap:clamp(1rem,3vw,3rem);flex-wrap:wrap}
+.wt-h{font:500 clamp(3rem,8.6vw,8.2rem)/.92 var(--fp);letter-spacing:-.05em}
+.wt-list{height:clamp(14rem,30vw,25rem);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 50%,transparent 92%);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 50%,transparent 92%)}
+.wt-list ul{list-style:none;font:400 clamp(1.05rem,2vw,1.7rem)/1.32 var(--fp);animation:roll 30s linear infinite}
+.wt-list:hover ul{animation-play-state:paused}
+@keyframes roll{to{transform:translateY(-100%)}}
+/* illustration: hover one panel and it widens across the section */
+.duo{display:flex;height:100svh;min-height:32rem;margin-bottom:clamp(3rem,8vh,6rem);-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent)}
+.duo .pane{position:relative;flex:1 1 0;min-width:0;overflow:hidden;transition:flex-grow 1.1s cubic-bezier(.65,0,.25,1)}
+.duo .pane img{width:100%;height:100%;object-fit:cover;transition:scale 1.1s cubic-bezier(.65,0,.25,1),filter 1.1s cubic-bezier(.65,0,.25,1)}
+.duo .pane:hover img{scale:1.03}
+.duo{position:relative}
+.duo::before,.duo::after{content:"";position:absolute;top:0;bottom:0;width:14%;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.duo::before{left:0;-webkit-mask-image:linear-gradient(90deg,#000 15%,transparent);mask-image:linear-gradient(90deg,#000 15%,transparent)}
+.duo::after{right:0;-webkit-mask-image:linear-gradient(270deg,#000 15%,transparent);mask-image:linear-gradient(270deg,#000 15%,transparent)}
+.duo figcaption{transition:opacity .4s;position:absolute;left:var(--pad);bottom:18%;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.7);font-size:clamp(.9rem,1.1vw,1.05rem)}
+@media (hover:hover) and (min-width:761px){
+  .duo:hover .pane,.duo:focus-within .pane{flex-grow:.05}
+  .duo .pane:hover,.duo .pane:focus-within{flex-grow:1}
+  .duo:hover .pane:not(:hover) img,.duo:focus-within .pane:not(:focus-within) img{filter:blur(12px) brightness(.8)}
+  .duo:hover .pane:not(:hover) figcaption,.duo:focus-within .pane:not(:focus-within) figcaption{opacity:0}
+}
+/* tests: the cover melts into its half of the section; the pet brand sits on its paw post */
+.tests-grid{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);padding-bottom:clamp(5rem,12vh,8rem)}
+.fp-bg{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:.2;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 80%,transparent)}
+.fp-left{padding-left:var(--pad)}
+.fp-cover{display:block;width:100%;height:auto}
+/* glass, frosted and light, with a bright top edge */
+.glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 12px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+/* the pet brand sits in an open glass tab, like a folder pulled out under the cover */
+.gtab{grid-column:1/-1;margin-top:clamp(4rem,10vh,6rem);padding:0 var(--pad)}
+.gtab-label{display:inline-block;margin:0 0 -1px;padding:.75rem 1.4rem;border-bottom:0;border-radius:16px 16px 0 0;font:600 clamp(1rem,1.3vw,1.2rem)/1 var(--f);box-shadow:none}
+.gtab-label span{opacity:.6;font-weight:500}
+.gtab-body{padding:clamp(.5rem,1vw,.8rem);border-radius:0 20px 20px 20px}
+.gtab-win{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;height:clamp(26rem,88svh,56rem);background:#faf6f3;display:grid;align-items:end;padding:clamp(1rem,2vw,1.6rem)}
+/* the whole post, never cropped; the window is the post's own cream, so the sides blend in */
+.pet-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:contain}
+.pet-in{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+.pet-in .pet-note{max-width:15rem}.pet-in .tiles{display:grid;grid-template-columns:repeat(2,auto)}
+.pet-note{padding:1rem 1.2rem;max-width:22rem;border-radius:14px;color:#16231d;font:400 clamp(.9rem,1vw,1rem)/1.45 var(--fp)}
+.tiles{display:flex;gap:clamp(.4rem,.8vw,.7rem)}
+.tile{display:block;padding:.4rem;border-radius:16px;transition:translate .5s var(--ease)}
+.tile:hover{translate:0 -6px}
+.tile img{display:block;width:clamp(4.5rem,6.5vw,7.5rem);aspect-ratio:1;object-fit:cover;border-radius:11px}
+/* the frosted divider: its blur fades out above and below; the content inside starts and ends level with the cover */
+.mock-col{position:relative;z-index:0}
+.mock-col::before{content:"";position:absolute;z-index:-1;inset:-5rem 0;background:rgba(236,239,233,.06);border-left:1px solid rgba(236,239,233,.14);
+  -webkit-backdrop-filter:blur(28px) saturate(1.2);backdrop-filter:blur(28px) saturate(1.2);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 5rem,#000 calc(100% - 5rem),transparent);mask-image:linear-gradient(180deg,transparent,#000 5rem,#000 calc(100% - 5rem),transparent)}
+.mock-in{position:absolute;inset:0 var(--pad) 0 clamp(1rem,2.5vw,2rem);display:flex;flex-direction:column;gap:clamp(.8rem,1.6vw,1.2rem)}
+.fp-text .lede{margin:0 0 .4rem}.fp-text .note{margin:0;color:var(--paper)}
+.mocks{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:clamp(.5rem,1vw,.8rem)}
+.mock{position:relative;margin:0;min-height:0;overflow:hidden;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.mock:first-child img{object-position:50% 58%}.mock:last-child img{object-position:50% 72%}
+.mock img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 56%}
+.mock figcaption{position:absolute;left:.7rem;bottom:.6rem;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+/* about: text on the left, a desk with the photo, doodles and peelable stickers on the right */
+.about2{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,5vw,5rem);padding:16vh var(--pad) 8vh;align-items:start}
+.ab-k span{margin-right:1.2rem}.ab-k{font-size:clamp(.95rem,1.2vw,1.15rem)}
+.ab-h{font-size:clamp(2.6rem,6vw,5.6rem);line-height:.9;margin:1.2rem 0 1.6rem}
+.about2 .bio{font:400 clamp(1.02rem,1.25vw,1.2rem)/1.55 var(--fp);max-width:56ch}
+.about2 .bio p+p{margin-top:1em}
+.pill-h{display:inline-block;margin:2.2rem 0 1rem;padding:.55rem 1.4rem;border-radius:999px;background:var(--paper);color:var(--ink);font:800 clamp(1rem,1.5vw,1.3rem)/1 var(--f);text-transform:uppercase;letter-spacing:.02em}
+.fields{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem .5rem;font:400 clamp(.95rem,1.1vw,1.05rem)/1.3 var(--fp)}
+.fields li{padding:.4rem .8rem;border:1px solid rgba(236,239,233,.3);border-radius:999px}
+.sw-h{margin:2.4rem 0 .4rem}.sw-h .dim{opacity:.55}
+.desk{position:relative;user-select:none;-webkit-user-select:none}
+.desk.sw{height:clamp(6.5rem,9vw,8.5rem)}
+.desk.ab-photo{min-height:clamp(34rem,52vw,46rem);color:rgba(236,239,233,.85)}
+.doodles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.doodles path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease)}
+.doodles.in path{stroke-dashoffset:0}
+.polaroid{position:absolute;left:50%;top:44%;width:58%;translate:-50% -50%;rotate:4deg;background:#f4f2ec;padding:4% 4% 15%;box-shadow:0 2px 3px rgba(0,0,0,.3),0 30px 50px rgba(0,0,0,.45)}
+.polaroid img{display:block;width:100%;height:auto;filter:contrast(1.06)}
+.polaroid.illus{background:none;padding:0;rotate:2deg}.polaroid.illus img{filter:none}
+.polaroid .tape{position:absolute;left:50%;top:-4%;width:34%;height:9%;translate:-50% 0;rotate:-5deg;background:rgba(222,212,190,.75);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.pills{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
+.pill{display:inline-block;padding:.6rem 1.2rem;min-height:44px;border:1px solid rgba(236,239,233,.55);border-radius:999px;font:400 clamp(.9rem,1.05vw,1rem)/1.6 var(--fp);transition:background .3s,color .3s}
+.pill:hover{background:var(--paper);color:var(--ink)}
+.contact .mail{overflow-wrap:anywhere}
+/* about + contact */
+.about{padding:16vh var(--pad) 10vh;display:grid;grid-template-columns:minmax(6rem,1fr) 3fr;gap:2rem}
+.about .bio{font:400 clamp(1.3rem,2.4vw,2.2rem)/1.2 var(--fp);letter-spacing:-.02em;max-width:30ch}
+.about .bio p+p{margin-top:1.2em}
+.about .photo{margin-top:3rem;max-width:26rem;aspect-ratio:4/5;display:grid;place-items:center;border:1px dashed rgba(236,239,233,.4);text-align:center;padding:1rem}
+.contact{padding:8vh var(--pad) var(--pad)}
+.contact .ask{font:600 clamp(1.6rem,3.6vw,3.2rem)/1.05 var(--f);letter-spacing:-.025em;margin:2rem 0 1.5rem}
+.contact .mail{display:inline-block;font-size:clamp(1.4rem,4vw,3.4rem);font-weight:800;letter-spacing:-.03em;position:relative}
+.contact .mail::after{content:"";position:absolute;left:0;right:0;bottom:-.08em;height:2px;background:currentColor;transform:scaleX(.15);transform-origin:left;transition:transform .7s var(--ease)}
+.contact .mail:hover::after{transform:scaleX(1)}
+.big{font-size:clamp(3.2rem,15.6vw,17rem);margin:12vh 0 4vh;white-space:nowrap}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;border-top:1px solid rgba(236,239,233,.25);padding-top:var(--pad);margin-bottom:2.5rem}
+
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:4vh 4vw;background:rgba(4,8,7,.92);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.lightbox.on{opacity:1;pointer-events:auto}
+.lightbox .lb{display:flex;gap:5vw;align-items:center;justify-content:center;max-width:100%}
+.lightbox .lb.two img{max-width:42vw;max-height:70vh}
+.lightbox img{max-height:88vh;max-width:100%;width:auto;border-radius:clamp(10px,1.4vw,18px);transform:scale(.96);transition:transform .5s var(--ease)}
+.lightbox.on img{transform:none}
+.lightbox button{position:absolute;top:var(--pad);right:var(--pad);min-height:44px;padding:0 1rem}
+
+html.rm .reel{overflow-x:auto}html.rm .reel-track{animation:none}html.rm .show .picks button::after{display:none}
+
+@media (max-width:760px){
+  .tl .desc{display:none}
+  .index,.work,.about,.about2{grid-template-columns:1fr}
+  .duo{flex-direction:column;height:auto}.duo .pane{aspect-ratio:4/3}.duo figcaption{bottom:1rem}
+  .tests-grid{grid-template-columns:1fr}.fp-in{grid-template-columns:1fr}.tiles{flex-wrap:wrap}.tile{width:calc(50% - .3rem)}.tile img{width:100%}.gtab-win{height:auto;padding-top:calc(100% + 1rem)}.pet-in .tiles{width:100%;grid-template-columns:1fr 1fr}.pet-in .tile{width:auto}.pet-bg{height:auto;aspect-ratio:1}
+  .fp-left{padding-right:var(--pad)}.mock-col{margin-top:3rem}.mock-col::before{border-left:0}
+  .mock-in{position:static;padding:0 var(--pad)}.mocks{grid-template-rows:auto}.mock img{height:auto;aspect-ratio:4/5}
+  .desk.ab-photo{min-height:34rem}.polaroid{width:72%}
+  .work .side{position:static}
+  .panel{height:78svh}
+  .hero .sub{width:90%}
+  /* shorter on phones so the port + alien teeth both fit across the width */
+  .hero{height:72svh}
+  .mat{height:170svh}
+  .mat .sticker{--u:4.6rem;left:var(--mx);top:calc(8rem + var(--my) * .9)}
+  .desk .sticker{--u:3.6rem}
+  
+  .social{grid-template-columns:1fr}.social .board img{position:static;height:auto}
+  .ly-wall{padding-bottom:9rem}.ly-wall .cut{width:calc(var(--w) * 2.1)}.ly-wall .cut:nth-child(2n){display:none}
+  .show.wide{display:flex;flex-direction:column;height:auto;min-height:0;aspect-ratio:auto}
+  .show.wide .stage{position:relative;aspect-ratio:1800/703;z-index:0}
+  .show.wide .show-note{position:static;max-width:none;padding:1.5rem var(--pad) .5rem;order:-1}
+  .show.wide::after{display:none}
+  .show.wide .picks{position:static;translate:none;max-width:none;padding:1rem var(--pad) 3rem}
+  .hero .bg img{object-position:52% 50%}
+}
+/* calm mode for visitors who ask for less motion; add ?motion to the address to see everything move */
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+html.rm .duo .pane{transition:flex-grow 1.1s cubic-bezier(.65,0,.25,1)!important}
+html.rm .duo .pane img{transition:filter 1.1s cubic-bezier(.65,0,.25,1)!important}
+html.rm .hero h1 .ch,html.rm .hero .sub,html.rm .panel h2 .ch{opacity:1;transform:none;filter:none}
+html.rm .w>span{transform:none}
+html.rm .reveal{clip-path:none;opacity:1;transform:none}
+</style>
+<script>if (matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion\b/.test(location.search)) document.documentElement.classList.add('rm');</script>
+</head>
+<body>
+
+<div class="beams" aria-hidden="true"><i></i><i></i><i></i><b class="lamp"></b></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header>
+  <div class="corner tl meta">
+    <a href="#top">Portfolio<br>©2026</a>
+    <span class="desc">Graphic design, illustration<br>and AI visuals.</span>
+  </div>
+  <div class="corner tr meta"><button class="snd snd-top" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="snd-t">Music off</span></button><a href="#contact">Contact</a></div>
+</header>
+<div class="corner bl meta" aria-hidden="true">(Scroll)</div>
+<div class="corner br meta" aria-hidden="true">/<span class="count"><span id="count">01</span></span></div>
+
+<main>
+<section class="hero" id="top" data-n="01" data-bg="#1a0706">
+  <div class="bg"><img src="img/hero-teeth.webp" alt="Close-up of a grinning mouth: the teeth are printed with port, folio and 2026, an alien head, Express Yourself lettering and a chrome car" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+  <h1 class="rough" aria-label="Portfolio"><span aria-hidden="true">PORTFOLIO</span></h1>
+  <p class="sub meta">Logos · brand applications · social · print · illustration</p>
+</section>
+
+<nav class="index" aria-label="Work index" data-n="02" data-bg="#0b0908">
+  <div class="meta"><span>/02</span><br>Index</div>
+  <ol>
+    <li><a href="#ai"><span class="meta dim">01</span><span class="t">AI imagery</span><span class="meta dim">Banners</span></a></li>
+    <li><a href="#lytrowear"><span class="meta dim">02</span><span class="t">Brand applications</span><span class="meta dim">Streetwear</span></a></li>
+    <li><a href="#logos"><span class="meta dim">03</span><span class="t">Logos</span><span class="meta dim">22 marks</span></a></li>
+    <li><a href="#social"><span class="meta dim">04</span><span class="t">Social media</span><span class="meta dim">Templates</span></a></li>
+    <li><a href="#illustration"><span class="meta dim">05</span><span class="t">Illustration</span><span class="meta dim">By hand</span></a></li>
+    <li><a href="#layout"><span class="meta dim">06</span><span class="t">Layout &amp; print</span><span class="meta dim">Menu</span></a></li>
+    <li><a href="#tests"><span class="meta dim">07</span><span class="t">Tests</span><span class="meta dim">Job tests</span></a></li>
+    <li><a href="#about"><span class="meta dim">08</span><span class="t">About &amp; contact</span><span class="meta dim">Say hi</span></a></li>
+  </ol>
+</nav>
+
+<!-- 01 AI -->
+<article class="project" id="ai" data-n="03" data-bg="#1c1514">
+  <div class="show wide">
+    <div class="stage"><img class="zoom" src="img/mr-15.webp" alt="Four restored muscle cars in a dark showroom, Marvelous Restoration logo"><canvas aria-hidden="true"></canvas></div>
+    <div class="show-note">
+      <p class="meta"><span>01</span> Marvelous Restoration · AI imagery</p>
+      <p class="lede">Web banners for a classic-car restoration business. The cars are AI-generated; I finished every frame by hand: type, shine and lighting. <span class="note">The silver logo is AI-assisted and refined by me.</span></p>
+    </div>
+    <div class="picks" role="group" aria-label="Choose a banner">
+      <button type="button" data-src="img/mr-15.webp" data-alt="Four restored muscle cars in a dark showroom, Marvelous Restoration logo" aria-label="Show: Four restored muscle cars in a dark showroom, Marvelous Restoration logo" aria-current="true"><img src="img/mr-15.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-3.webp" data-alt="Black classic Mustang in a dark studio: Legacy isn't bought, it's rebuilt" aria-label="Show: Black classic Mustang in a dark studio: Legacy isn't bought, it's rebuilt"><img src="img/mr-3.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-5.webp" data-alt="Olive Impala: Driven by memory, restored with heart" aria-label="Show: Olive Impala: Driven by memory, restored with heart"><img src="img/mr-5.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-14.webp" data-alt="Three green Chevelles: Reviving legacy through precision and passion" aria-label="Show: Three green Chevelles: Reviving legacy through precision and passion"><img src="img/mr-14.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-7.webp" data-alt="Black C10 pickup beside the Marvelous Restoration logo" aria-label="Show: Black C10 pickup beside the Marvelous Restoration logo"><img src="img/mr-7.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-12.webp" data-alt="Black muscle car with glowing headlights: Timeless legacy, impeccable restoration" aria-label="Show: Black muscle car with glowing headlights: Timeless legacy, impeccable restoration"><img src="img/mr-12.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-6.webp" data-alt="Bronze sedan: Rebuilding history, one car at a time" aria-label="Show: Bronze sedan: Rebuilding history, one car at a time"><img src="img/mr-6.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/mr-10.webp" data-alt="Pickup under a spotlight: A legacy in motion" aria-label="Show: Pickup under a spotlight: A legacy in motion"><img src="img/mr-10.webp" alt="" loading="lazy"></button>
+    </div>
+  </div>
+</article>
+
+<!-- 02 Lytrowear -->
+<article class="project" id="lytrowear" data-n="04" data-bg="#050505">
+  <div class="work tight">
+    <div class="side meta"><span>02</span><br>Streetwear</div>
+    <p class="lede">An unreleased streetwear brand. I designed the brand applications: web banners, hang tags, neck labels, apparel prints and packaging. <span class="note">The logo is the client's.</span></p>
+  </div>
+  <div class="ly-wall">
+  <div class="reel" role="region" aria-label="Lytrowear web banners">
+    <div class="reel-track"><img width="1800" height="703" class="zoom" src="img/ly-banner-1.webp" alt="Lytrowear web banner 1" loading="lazy"><img width="1800" height="703" class="zoom" src="img/ly-banner-2.webp" alt="Lytrowear web banner 2" loading="lazy"><img width="1800" height="703" class="zoom" src="img/ly-banner-3.webp" alt="Lytrowear web banner 3" loading="lazy"><img width="1800" height="703" class="zoom" src="img/ly-banner-4.webp" alt="Lytrowear web banner 4" loading="lazy"><img width="1800" height="703" class="zoom" src="img/ly-banner-5.webp" alt="Lytrowear web banner 5" loading="lazy"><img width="1800" height="703" class="zoom" src="img/ly-banner-6.webp" alt="Lytrowear web banner 6" loading="lazy"><img width="1800" height="703" class="zoom" src="img/ly-banner-7.webp" alt="Lytrowear web banner 7" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-1.webp" alt="" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-2.webp" alt="" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-3.webp" alt="" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-4.webp" alt="" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-5.webp" alt="" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-6.webp" alt="" loading="lazy"><img width="1800" height="703" class="zoom twin" src="img/ly-banner-7.webp" alt="" loading="lazy"></div>
+  </div>
+    <div class="cuts">
+<img width="808" height="609" class="cut zoom" src="img/cutouts/box-1.webp" alt="Black Lytrowear mailer box" loading="lazy" style="--x:4%;--y:64%;--w:10vw;--r:-6deg">
+<img width="458" height="900" class="cut zoom" src="img/cutouts/tag-1.webp" alt="Black hang tag, front: Limited Edition" loading="lazy" style="--x:11%;--y:92%;--w:6vw;--r:5deg">
+<img width="859" height="885" class="cut zoom" src="img/cutouts/print-a-1.webp" alt="Printed neck label, size L, Limited Edition" loading="lazy" style="--x:18%;--y:63%;--w:8vw;--r:3deg">
+<img width="731" height="488" class="cut zoom" src="img/cutouts/box-3.webp" alt="White Lytrowear mailer box" loading="lazy" style="--x:25%;--y:95%;--w:10vw;--r:-4deg">
+<img width="654" height="553" class="cut zoom" src="img/cutouts/woven-1.webp" alt="Woven label with size block and barcode" loading="lazy" style="--x:32%;--y:64%;--w:10vw;--r:-7deg">
+<img width="335" height="634" class="cut zoom" src="img/cutouts/tag-3.webp" alt="Kraft hang tag, front" loading="lazy" style="--x:38%;--y:93%;--w:5vw;--r:6deg">
+<img width="859" height="885" class="cut zoom" src="img/cutouts/print-b-1.webp" alt="Printed neck label with size box and care icons" loading="lazy" style="--x:45%;--y:65%;--w:8vw;--r:-3deg">
+<img width="807" height="705" class="cut zoom" src="img/cutouts/box-2.webp" alt="Open mailer box with a welcome card and a small black box" loading="lazy" style="--x:52%;--y:93%;--w:8vw;--r:4deg">
+<img width="461" height="326" class="cut zoom" src="img/cutouts/woven-2.webp" alt="Woven neck label with size tab" loading="lazy" style="--x:59%;--y:63%;--w:8vw;--r:-5deg">
+<img width="450" height="900" class="cut zoom" src="img/cutouts/tag-2.webp" alt="Black hang tag, back" loading="lazy" style="--x:65%;--y:92%;--w:6vw;--r:3deg">
+<img width="732" height="488" class="cut zoom" src="img/cutouts/box-4.webp" alt="Lytrowear mailer box with a marbled print" loading="lazy" style="--x:72%;--y:65%;--w:9vw;--r:7deg">
+<img width="859" height="885" class="cut zoom" src="img/cutouts/print-a-2.webp" alt="Printed neck labels, white and black versions" loading="lazy" style="--x:79%;--y:93%;--w:8vw;--r:-6deg">
+<img width="330" height="637" class="cut zoom" src="img/cutouts/tag-4.webp" alt="Kraft hang tag, back: price and care" loading="lazy" style="--x:85%;--y:64%;--w:5vw;--r:4deg">
+<img width="808" height="611" class="cut zoom" src="img/cutouts/box-5.webp" alt="Kraft mailer box: Comfort and confidence guaranteed" loading="lazy" style="--x:91%;--y:94%;--w:8vw;--r:-3deg">
+<img width="859" height="885" class="cut zoom" src="img/cutouts/print-b-2.webp" alt="Printed neck label with size row, made in California" loading="lazy" style="--x:97%;--y:66%;--w:7vw;--r:6deg">
+</div>
+  </div>
+  <div class="show" style="--focus:50% 24%">
+    <div class="stage"><img class="zoom" src="img/ly-model-1.webp" alt="Two models in Lytrowear tees"><canvas aria-hidden="true"></canvas></div>
+    <div class="show-note"><p class="meta"><span>02.1</span> Models &amp; mockups</p></div>
+    <div class="picks" role="group" aria-label="Choose a photo">
+      <button type="button" data-src="img/ly-model-1.webp" data-alt="Two models in Lytrowear tees" aria-label="Show: Two models in Lytrowear tees" aria-current="true"><img src="img/ly-model-1.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/ly-model-2.webp" data-alt="Model in an oversized Lytrowear tee and cap" aria-label="Show: Model in an oversized Lytrowear tee and cap"><img src="img/ly-model-2.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/ly-model-3.webp" data-alt="Model in a purple Lytrowear tee seated on a block" aria-label="Show: Model in a purple Lytrowear tee seated on a block"><img src="img/ly-model-3.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/ly-model-4.webp" data-alt="Model in a Lytrowear sweatshirt" aria-label="Show: Model in a Lytrowear sweatshirt"><img src="img/ly-model-4.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/ly-model-5.webp" data-alt="Two models in Lytrowear sweatshirts, one seen from the back" aria-label="Show: Two models in Lytrowear sweatshirts, one seen from the back"><img src="img/ly-model-5.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/ly-model-6.webp" data-alt="Two models in Lytrowear tees, black and purple" aria-label="Show: Two models in Lytrowear tees, black and purple"><img src="img/ly-model-6.webp" alt="" loading="lazy"></button>
+      <button type="button" data-src="img/ly-sweater-art.webp" data-alt="Sweatshirt mockup with lettering down the sleeve" aria-label="Show: Sweatshirt mockup with lettering down the sleeve"><img src="img/ly-sweater-art.webp" alt="" loading="lazy"></button>
+    </div>
+  </div>
+</article>
+
+<!-- 03 Logos -->
+<article class="project" id="logos" data-n="05" data-bg="#07100f">
+  <div class="panel logo-panel">
+    <div class="marquee" aria-hidden="true">
+      <div class="track"></div>
+      <div class="track rev"></div>
+    </div>
+    <div class="row meta"><span><span class="k">Work</span><b>Logo design</b></span><span><span class="k">Count</span><b>22 client marks</b></span></div>
+  </div>
+  <div class="mat" aria-label="Logo stickers: drag them around, or open one to view it">
+    <p class="mat-l meta">Sheet 05 — Logos<br><span>22 marks · not to scale</span></p>
+    <p class="mat-r meta">Hold to peel, pull to move<br><span>Click to view</span><br><button class="snd" type="button" aria-pressed="true"><span class="snd-t">Sound on</span></button></p>
+    <button class="sticker" type="button" style="--x:13.2%;--y:29.4%;--mx:25.9%;--my:8.2%;--r:-3.8deg;--s:0.94;--img:url(img/logos/stickers/chat-1.webp)" data-name="Drae's Creatives" data-kind="Logo" data-no="01"><span class="face"><img width="493" height="552" src="img/logos/stickers/chat-1.webp" alt="Drae's Creatives logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:29.3%;--y:30.8%;--mx:48.8%;--my:12.5%;--r:10.2deg;--s:1.75;--img:url(img/logos/stickers/chat-3.webp)" data-name="All In Place" data-kind="Logo" data-no="02"><span class="face"><img width="774" height="256" src="img/logos/stickers/chat-3.webp" alt="All In Place logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:43.9%;--y:30.7%;--mx:69.0%;--my:13.1%;--r:1.1deg;--s:0.66;--img:url(img/logos/stickers/chat-4.webp)" data-name="793" data-kind="Monogram" data-no="03"><span class="face"><img width="241" height="554" src="img/logos/stickers/chat-4.webp" alt="793 monogram" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:54.7%;--y:27.4%;--mx:71.0%;--my:21.5%;--r:-4.5deg;--s:1.21;--img:url(img/logos/stickers/chat-5.webp)" data-name="Echo Innovations" data-kind="Logo" data-no="04"><span class="face"><img width="776" height="528" src="img/logos/stickers/chat-5.webp" alt="Echo Innovations logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:75.2%;--y:28.7%;--mx:51.9%;--my:22.9%;--r:-4.4deg;--s:0.99;--img:url(img/logos/stickers/chat-6.webp)" data-name="Circle e" data-kind="Mark" data-no="05"><span class="face"><img width="541" height="554" src="img/logos/stickers/chat-6.webp" alt="Circle e mark" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:89.9%;--y:24.8%;--mx:26.9%;--my:22.9%;--r:-7.7deg;--s:0.96;--img:url(img/logos/stickers/chat-7.webp)" data-name="EG" data-kind="Monogram" data-no="06"><span class="face"><img width="507" height="554" src="img/logos/stickers/chat-7.webp" alt="EG monogram" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:87.3%;--y:45.0%;--mx:29.2%;--my:30.9%;--r:-10.1deg;--s:1.67;--img:url(img/logos/stickers/chat-9.webp)" data-name="Stediya" data-kind="Logo" data-no="07"><span class="face"><img width="774" height="279" src="img/logos/stickers/chat-9.webp" alt="Stediya logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:72.8%;--y:47.4%;--mx:52.9%;--my:30.6%;--r:-8.4deg;--s:0.74;--img:url(img/logos/stickers/peak-mark.webp)" data-name="Peak Performance" data-kind="Mark" data-no="08"><span class="face"><img width="360" height="663" src="img/logos/stickers/peak-mark.webp" alt="Peak Performance mark" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:54.6%;--y:44.8%;--mx:73.5%;--my:37.2%;--r:4.5deg;--s:1.85;--img:url(img/logos/stickers/chat-10.webp)" data-name="Verilock" data-kind="Logo" data-no="09"><span class="face"><img width="774" height="227" src="img/logos/stickers/chat-10.webp" alt="Verilock logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:41.2%;--y:49.9%;--mx:69.1%;--my:48.1%;--r:11.9deg;--s:1.34;--img:url(img/logos/stickers/chat-8.webp)" data-name="ER" data-kind="Monogram" data-no="10"><span class="face"><img width="776" height="437" src="img/logos/stickers/chat-8.webp" alt="ER monogram" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:29.1%;--y:44.4%;--mx:49.2%;--my:46.4%;--r:-8.1deg;--s:1.07;--img:url(img/logos/stickers/dapper.webp)" data-name="Dapper Essentials" data-kind="Mark" data-no="11"><span class="face"><img width="650" height="564" src="img/logos/stickers/dapper.webp" alt="Dapper Essentials mark" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:14.3%;--y:44.2%;--mx:25.1%;--my:42.2%;--r:-10.8deg;--s:1.18;--img:url(img/logos/stickers/chat-11.webp)" data-name="TA" data-kind="Monogram" data-no="12"><span class="face"><img width="776" height="556" src="img/logos/stickers/chat-11.webp" alt="TA monogram" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:13.2%;--y:63.4%;--mx:26.1%;--my:60.8%;--r:11.7deg;--s:0.89;--img:url(img/logos/stickers/chat-12.webp)" data-name="Unibuy" data-kind="Logo" data-no="13"><span class="face"><img width="440" height="554" src="img/logos/stickers/chat-12.webp" alt="Unibuy logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:24.5%;--y:68.9%;--mx:48.2%;--my:59.2%;--r:0.8deg;--s:0.63;--img:url(img/logos/stickers/soundwave-mark.webp)" data-name="Soundwave Emporium" data-kind="Logo" data-no="14" data-also="img/logos/stickers/soundwave-type.webp"><span class="face"><img width="268" height="664" src="img/logos/stickers/soundwave-mark.webp" alt="Soundwave Emporium logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:40.8%;--y:64.0%;--mx:74.6%;--my:60.7%;--r:-2.3deg;--s:0.90;--img:url(img/logos/stickers/chat-13.webp)" data-name="U" data-kind="Mark" data-no="15"><span class="face"><img width="449" height="554" src="img/logos/stickers/chat-13.webp" alt="U mark" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:60.4%;--y:68.9%;--mx:71.1%;--my:67.4%;--r:-6.3deg;--s:1.85;--img:url(img/logos/stickers/chat-14.webp)" data-name="Breakthrough Supply" data-kind="Logo" data-no="16"><span class="face"><img width="776" height="224" src="img/logos/stickers/chat-14.webp" alt="Breakthrough Supply logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:71.2%;--y:69.5%;--mx:50.1%;--my:70.8%;--r:2.3deg;--s:1.04;--img:url(img/logos/stickers/ethereal.webp)" data-name="Ethereal Adornments" data-kind="Logo" data-no="17"><span class="face"><img width="610" height="560" src="img/logos/stickers/ethereal.webp" alt="Ethereal Adornments logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:87.7%;--y:67.4%;--mx:25.6%;--my:70.5%;--r:7.8deg;--s:1.85;--img:url(img/logos/stickers/chat-15.webp)" data-name="Overcore" data-kind="Logo" data-no="18"><span class="face"><img width="776" height="207" src="img/logos/stickers/chat-15.webp" alt="Overcore logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:85.7%;--y:88.6%;--mx:29.8%;--my:82.8%;--r:-1.1deg;--s:1.39;--img:url(img/logos/stickers/dancebrand.webp)" data-name="DanceBrand" data-kind="Logo" data-no="19"><span class="face"><img width="776" height="401" src="img/logos/stickers/dancebrand.webp" alt="DanceBrand logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:73.6%;--y:88.8%;--mx:47.2%;--my:83.5%;--r:-1.9deg;--s:1.85;--img:url(img/logos/stickers/chat-16.webp)" data-name="Sparkhut" data-kind="Logo" data-no="20"><span class="face"><img width="776" height="225" src="img/logos/stickers/chat-16.webp" alt="Sparkhut logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:59.9%;--y:83.9%;--mx:69.5%;--my:78.7%;--r:-10.7deg;--s:0.62;--img:url(img/logos/stickers/chat-2.webp)" data-name="Drae's Creatives vertical" data-kind="Logo" data-no="21"><span class="face"><img width="197" height="552" src="img/logos/stickers/chat-2.webp" alt="Drae's Creatives vertical logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+    <button class="sticker" type="button" style="--x:41.7%;--y:82.9%;--mx:72.7%;--my:94.7%;--r:10.0deg;--s:1.85;--img:url(img/logos/stickers/chat-17.webp)" data-name="Threadloom by Liora" data-kind="Logo" data-no="22"><span class="face"><img width="773" height="175" src="img/logos/stickers/chat-17.webp" alt="Threadloom by Liora logo" loading="lazy"></span><span class="flap" aria-hidden="true"></span></button>
+  </div>
+</article>
+
+<!-- 04 Social -->
+<article class="project" id="social" data-n="06" data-bg="#0f1a2a">
+  <div class="work tight">
+    <div class="side meta"><span>04</span><br>Social media<br>&amp; campaigns</div>
+    <p class="lede">One template system for posts, testimonials and web banners for a doors, windows and tools company, taken from low-fi drafts to the final release.</p>
+  </div>
+  <div class="social">
+    <div class="board"><img width="1440" height="4665" class="zoom" src="img/moat-presentation.webp" alt="Case-study board: new template designs, the website and Facebook presence, low-fi draft to hi-fi design, and the final posts" loading="lazy"></div>
+    <div class="posts">
+      <div class="wide"><img width="1800" height="612" class="zoom" src="img/moat-banner-1.webp" alt="Tool line web banner: biggest blowout of the season" loading="lazy"></div>
+      <img width="900" height="900" class="zoom" src="img/moat-post-21.webp" alt="Post: Clients want premium, you deserve support" loading="lazy">
+      <img width="900" height="900" class="zoom" src="img/moat-post-22.webp" alt="Post: Luxury that doesn't cut into your bottom line" loading="lazy">
+      <img width="900" height="900" class="zoom" src="img/moat-post-23.webp" alt="Post: Not just a vendor, a trade partner" loading="lazy">
+      <img width="900" height="900" class="zoom" src="img/moat-post-24.webp" alt="Post: Not just a vendor, a trade partner, split layout" loading="lazy">
+      <img width="900" height="900" class="zoom" src="img/moat-laborday-1.webp" alt="Happy Labor Day post" loading="lazy">
+      <img width="900" height="900" class="zoom" src="img/moat-laborday-2.webp" alt="Labor Day post: re-launching soon" loading="lazy">
+      <div class="three"><img width="1200" height="1200" class="zoom" src="img/moat-testimonial-v2-1.webp" alt="Customer testimonial in a phone frame: a beautiful upgrade" loading="lazy"><img width="1200" height="1200" class="zoom" src="img/moat-testimonial-v2-2.webp" alt="Customer testimonial: brighter and more welcoming" loading="lazy"><img width="1200" height="1200" class="zoom" src="img/moat-testimonial-v2-3.webp" alt="Customer testimonial: excellent craftsmanship" loading="lazy"></div>
+      <div class="wide"><img width="1800" height="540" class="zoom" src="img/moat-banner-2.webp" alt="Tool line web banner: bundle deals" loading="lazy"></div>
+    </div>
+  </div>
+</article>
+
+<!-- 05 Illustration -->
+<article class="project" id="illustration" data-n="07" data-bg="#2a0705">
+  <div class="work tight">
+    <div class="side meta"><span>05</span><br>Illustration</div>
+    <p class="lede">Illustrations for a literary piece, drawn by hand. <span class="note">Hover to open one up, click to see it whole.</span></p>
+  </div>
+  <div class="duo">
+    <figure class="pane"><img width="1800" height="1265" class="zoom" src="img/ill-a.webp" alt="Two figures share an umbrella under a balete tree in the rain" loading="lazy"><figcaption class="meta">Hinahon sa Unos</figcaption></figure>
+    <figure class="pane"><img width="1800" height="1265" class="zoom" src="img/ill-b.webp" alt="A red creature with bared teeth and tongue in a dark forest" loading="lazy"><figcaption class="meta">Paghihiwatig sa Balete</figcaption></figure>
+  </div>
+</article>
+
+<!-- 06 Layout -->
+<article class="project" id="layout" data-n="08" data-bg="#13261a">
+  <div class="work tight">
+    <div class="side meta"><span>06</span><br>Layout &amp; print</div>
+    <p class="lede">Menu layout and design for a cafe and restaurant: six pages, cover to cover. <span class="note">The logos were the client's.</span></p>
+  </div>
+  <div class="reel pages" role="region" aria-label="Menu pages">
+    <div class="reel-track"><img width="900" height="1483" class="zoom" src="img/ohana-front.webp" alt="Menu front cover" loading="lazy"><img width="900" height="1483" class="zoom" src="img/ohana-first.webp" alt="Menu page 1" loading="lazy"><img width="900" height="1483" class="zoom" src="img/ohana-second.webp" alt="Menu page 2" loading="lazy"><img width="900" height="1483" class="zoom" src="img/ohana-third.webp" alt="Menu page 3" loading="lazy"><img width="900" height="1483" class="zoom" src="img/ohana-fourth.webp" alt="Menu page 4" loading="lazy"><img width="900" height="1483" class="zoom" src="img/ohana-back.webp" alt="Menu back cover, contact details blurred" loading="lazy"><img width="900" height="1483" class="zoom twin" src="img/ohana-front.webp" alt="" loading="lazy"><img width="900" height="1483" class="zoom twin" src="img/ohana-first.webp" alt="" loading="lazy"><img width="900" height="1483" class="zoom twin" src="img/ohana-second.webp" alt="" loading="lazy"><img width="900" height="1483" class="zoom twin" src="img/ohana-third.webp" alt="" loading="lazy"><img width="900" height="1483" class="zoom twin" src="img/ohana-fourth.webp" alt="" loading="lazy"><img width="900" height="1483" class="zoom twin" src="img/ohana-back.webp" alt="" loading="lazy"></div>
+  </div>
+</article>
+
+<!-- 07 Tests -->
+<article class="project" id="tests" data-n="09" data-bg="#182a24">
+  <div class="work tight">
+    <div class="side meta"><span>07</span><br>Tests &amp; explorations</div>
+  </div>
+  <div class="tests-grid">
+    <img class="fp-bg" src="img/final-patrol.webp" alt="">
+    <div class="fp-left"><img class="zoom fp-cover" width="1000" height="1600" src="img/final-patrol.webp" alt="Final Patrol book cover: a police officer and a young man in front of a red pickup" loading="lazy"></div>
+    <aside class="mock-col" aria-label="Final Patrol book mockups">
+      <div class="mock-in">
+        <div class="fp-text">
+          <h3 class="lede">Final Patrol <span class="note">· book cover test</span></h3>
+          <p class="note">Illustrated by hand, from sketch to final colour.</p>
+        </div>
+        <div class="mocks">
+<figure class="mock"><img class="zoom" width="928" height="1152" src="img/mockups/fp-stand.webp" alt="Final Patrol standing on a wooden table against a teal wall" loading="lazy"><figcaption class="meta">Standing, front</figcaption></figure>
+<figure class="mock"><img class="zoom" width="912" height="1136" src="img/mockups/fp-desk.webp" alt="Final Patrol lying on a desk beside coffee, a pencil and glasses" loading="lazy"><figcaption class="meta">On the desk</figcaption></figure>
+
+        </div>
+      </div>
+    </aside>
+      <section class="gtab" aria-labelledby="pet-h">
+        <h3 class="glass gtab-label" id="pet-h">Pet care brand <span>· design test</span></h3>
+        <div class="glass gtab-body">
+          <div class="gtab-win">
+            <img class="pet-bg zoom" width="2000" height="2000" src="img/test-pet-paw.webp" alt="Pet care post: a dog's paw raised against a cream background" loading="lazy">
+            <div class="pet-in">
+              <p class="glass pet-note">A social media set for an itch-relief spray: product, lifestyle, education and brand sheet.</p>
+              <div class="tiles"><span class="glass tile"><img width="900" height="900" class="zoom" src="img/test-pet-s2.webp" alt="Brand sheet: color palette and typography" loading="lazy"></span><span class="glass tile"><img width="900" height="900" class="zoom" src="img/test-pet-s1.webp" alt="Spray bottle on a green background" loading="lazy"></span><span class="glass tile"><img width="900" height="900" class="zoom" src="img/test-pet-s4.webp" alt="Spray bottle on a dark green background" loading="lazy"></span><span class="glass tile"><img width="900" height="900" class="zoom" src="img/test-pet-s3.webp" alt="Two ways to stop the itch: symptom relief versus root cause" loading="lazy"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+  </div>
+</article>
+
+<!-- 08 About + contact -->
+<section id="about" data-n="10" data-bg="#040807">
+  <div class="intro">
+    <div class="lbl meta"><span>/10</span><span>The work</span></div>
+    <div class="wt">
+      <p class="wt-h">Let's work<br>together<br>on your</p>
+      <div class="wt-list" aria-label="What I can make for you"><ul><li>brand identity</li><li>logo design</li><li>brand applications</li><li>packaging &amp; labels</li><li>apparel graphics</li><li>social media design</li><li>campaign banners</li><li>menu &amp; print layout</li><li>editorial design</li><li>book covers</li><li>illustration</li><li>ai imagery &amp; retouching</li></ul><ul aria-hidden="true"><li>brand identity</li><li>logo design</li><li>brand applications</li><li>packaging &amp; labels</li><li>apparel graphics</li><li>social media design</li><li>campaign banners</li><li>menu &amp; print layout</li><li>editorial design</li><li>book covers</li><li>illustration</li><li>ai imagery &amp; retouching</li></ul></div>
+    </div>
+  </div>
+  <div class="about2">
+    <div class="ab-text">
+      <p class="meta ab-k"><span>08</span>About</p>
+      <h2 class="ab-h rough">Hello, friends!</h2>
+      <div class="bio">
+        <p>I'm John Hendrex De Leon, an illustrator and graphic designer based in the Philippines. I usually go by my artist name, Doji.</p>
+        <p>For five years I've helped businesses look as good as what they offer. I give a brand a clear, recognisable face, then carry it through everything a customer sees, from packaging and print to social media and ads, so it feels like one company everywhere. I set up design systems a team can keep using, which saves time and keeps the brand consistent long after the first launch.</p>
+        <p>I trained in digital arts and hold a degree in computer science, so I'm as comfortable building a template system as I am inking a cover from scratch.</p>
+      </div>
+      <p class="pill-h">Creative fields</p>
+      <ul class="fields"><li>Brand identity &amp; logo design</li><li>Brand applications &amp; packaging</li><li>Social media design</li><li>Campaign &amp; web banners</li><li>Menu, print &amp; editorial layout</li><li>Illustration &amp; book covers</li><li>AI image direction &amp; retouching</li></ul>
+      <p class="meta sw-h">Software I use <span class="dim">· peel them</span></p>
+      <div class="desk sw"><button class="sticker" type="button" style="--x:9.0%;--y:50%;--r:-6deg;--s:0.78;--img:url(img/about/sw-ai.webp)" data-label="Adobe Illustrator"><span class="face"><img width="318" height="320" src="img/about/sw-ai.webp" alt="Adobe Illustrator"></span><span class="flap" aria-hidden="true"></span></button><button class="sticker" type="button" style="--x:29.5%;--y:50%;--r:4deg;--s:0.78;--img:url(img/about/sw-ps.webp)" data-label="Adobe Photoshop"><span class="face"><img width="320" height="307" src="img/about/sw-ps.webp" alt="Adobe Photoshop"></span><span class="flap" aria-hidden="true"></span></button><button class="sticker" type="button" style="--x:50.0%;--y:50%;--r:-3deg;--s:0.78;--img:url(img/about/sw-id.webp)" data-label="Adobe InDesign"><span class="face"><img width="318" height="320" src="img/about/sw-id.webp" alt="Adobe InDesign"></span><span class="flap" aria-hidden="true"></span></button><button class="sticker" type="button" style="--x:70.5%;--y:50%;--r:6deg;--s:0.78;--img:url(img/about/sw-lr.webp)" data-label="Adobe Lightroom"><span class="face"><img width="320" height="310" src="img/about/sw-lr.webp" alt="Adobe Lightroom"></span><span class="flap" aria-hidden="true"></span></button><button class="sticker" type="button" style="--x:91.0%;--y:50%;--r:-4deg;--s:0.78;--img:url(img/about/sw-procreate.webp)" data-label="Procreate"><span class="face"><img width="320" height="320" src="img/about/sw-procreate.webp" alt="Procreate"></span><span class="flap" aria-hidden="true"></span></button></div>
+    </div>
+    <div class="desk ab-photo">
+      <svg class="doodles" viewBox="0 0 600 640" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <g opacity=".55"><path pathLength="1" d="M20 60 L200 150 M20 120 L200 190 M20 180 L200 230 M20 240 L200 270 M20 300 L200 310 M20 360 L200 350 M20 420 L200 390"/><path pathLength="1" d="M60 40 L200 150 L200 390 L60 470 M110 40 L200 150 M110 470 L200 390 M160 40 L200 150 M160 470 L200 390"/></g>
+        <path pathLength="1" d="M530 70 Q536 104 566 110 Q536 116 530 150 Q524 116 494 110 Q524 104 530 70 Z"/>
+        <path pathLength="1" d="M560 175 q3 12 14 14 q-11 3 -14 14 q-3 -11 -14 -14 q11 -2 14 -14 Z"/>
+        <path pathLength="1" d="M70 560 L118 520 L112 552 L160 512"/><path pathLength="1" d="M148 512 L160 512 L158 525"/>
+        <path pathLength="1" d="M560 560 q-40 30 -80 10 q-30 -16 -10 -40 q20 -20 36 6 q12 24 -24 48 q-30 18 -70 10"/><path pathLength="1" d="M420 578 L410 595 M420 578 L402 574"/>
+      </svg>
+      <figure class="polaroid illus"><img width="928" height="1152" src="img/about/photo-illustrated.webp" alt="Illustrated portrait of John Hendrex De Leon in black ink with halftone shading, a red streak in his hair and a red star on his shirt, on a taped paper card"></figure>
+      <button class="sticker" type="button" style="--x:30%;--y:74%;--r:-8deg;--s:2.5;--img:url(img/about/name-tag.webp)" data-label="Hello, I'm Doji name tag"><span class="face"><img width="884" height="702" src="img/about/name-tag.webp" alt="Hello, I'm Doji name tag"></span><span class="flap" aria-hidden="true"></span></button>
+      <div class="pills"><a class="pill" href="mailto:johnhendrexdeleon@gmail.com">johnhendrexdeleon@gmail.com</a><a class="pill site" href="#top">Website link after launch</a></div>
+    </div>
+  </div>
+
+  <footer class="contact" id="contact">
+    <p class="meta">/Contact</p>
+    <p class="ask">Got a project in mind?<br>Let's make it together.</p>
+    <a class="mail" href="mailto:johnhendrexdeleon@gmail.com">johnhendrexdeleon@gmail.com</a>
+    <p class="big rough" aria-hidden="true">PORTFOLIO</p>
+    <div class="foot meta"><span>©2026</span><a href="#top">Back to top ↑</a></div>
+  </footer>
+</section>
+</main>
+
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image"><button class="meta" type="button">Close (Esc)</button><div class="lb"><img alt=""><img alt="" hidden></div></div>
+
+<script src="liquid.js"></script>
+<script>
+const reduce = document.documentElement.classList.contains('rm');
+
+// film grain: draw noise once, tile it on the overlay
+(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const x = c.getContext('2d'), d = x.createImageData(160, 160);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+  x.putImageData(d, 0, 0);
+  document.querySelector('.grain').style.background = `url(${c.toDataURL()})`;
+})();
+
+// split text: words for statements, letters for display titles
+document.querySelectorAll('.split').forEach(el => {
+  el.querySelectorAll('p').length ? el.querySelectorAll('p').forEach(wrapWords) : wrapWords(el);
+});
+function wrapWords(el) {
+  el.setAttribute('aria-label', el.textContent);
+  el.innerHTML = el.textContent.trim().split(/\s+/).map((w, i) =>
+    `<span class="w" aria-hidden="true"><span style="transition-delay:${Math.min(i * 18, 700)}ms">${w}</span></span>`).join(' ');
+}
+function wrapChars(el, stagger) {
+  const t = el.textContent;
+  el.setAttribute('aria-label', t);
+  el.innerHTML = [...t].map((ch, i) => `<span class="ch" aria-hidden="true" style="transition-delay:${i * stagger}ms;animation-delay:${i * stagger}ms">${ch}</span>`).join('');
+}
+wrapChars(document.querySelector('.hero h1 span'), 55);
+document.querySelectorAll('.split-ch').forEach(h => wrapChars(h, 40));
+
+// logo marquee: reuse the wall's images
+const logos = [...document.querySelectorAll('.mat .sticker .face img:first-child')].map(i => i.src.replace('/stickers/', '/'));
+document.querySelectorAll('.marquee .track').forEach((t, k) => {
+  const set = (k ? logos.slice().reverse() : logos).map(s => `<img src="${s}" alt="">`).join('');
+  t.innerHTML = set + set; // doubled so the loop is seamless
+});
+
+// reveal on enter
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { rootMargin: '0px 0px -15% 0px' });
+document.querySelectorAll('.split, .reveal, .project, .doodles').forEach(el => reduce ? el.classList.add('in') : io.observe(el));
+
+// corner counter follows the section in view
+const count = document.getElementById('count');
+const sio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const n = e.target.dataset.n;
+  if (count.textContent === n) return;
+  count.style.transform = 'translateY(-100%)';
+  setTimeout(() => { count.textContent = n; count.style.transition = 'none'; count.style.transform = 'translateY(100%)';
+    requestAnimationFrame(() => { count.style.transition = ''; count.style.transform = ''; }); }, 250);
+}), { rootMargin: '-50% 0px -50% 0px' });
+document.querySelectorAll('[data-n]').forEach(s => sio.observe(s));
+
+// background blends from one section's color to the next as you scroll
+const tones = [...document.querySelectorAll('[data-bg]')].map(el => ({ el, c: hex(el.dataset.bg) }));
+function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function blendBg() {
+  const mid = innerHeight / 2;
+  let i = tones.findIndex(t => t.el.getBoundingClientRect().bottom > mid);
+  if (i < 0) i = tones.length - 1;
+  const a = tones[i], b = tones[i + 1] || a;
+  const r = a.el.getBoundingClientRect();
+  // start mixing toward the next color over the last 40% of the section, eased
+  let t = Math.min(Math.max((mid - (r.bottom - r.height * .4)) / (r.height * .4), 0), 1);
+  t = t * t * (3 - 2 * t);
+  const c = a.c.map((v, k) => Math.round(v + (b.c[k] - v) * t));
+  document.body.style.backgroundColor = `rgb(${c})`;
+  // light beams take a brighter version of the same hue
+  document.documentElement.style.setProperty('--glow', c.map(v => Math.round(v + (255 - v) * .45)).join(' '));
+}
+addEventListener('scroll', () => requestAnimationFrame(blendBg), { passive: true });
+blendBg();
+
+// scroll effects: the teeth push in and blur out, panel images parallax
+const teeth = document.querySelector('.hero .bg');
+
+// hero: the teeth smear and ripple where the cursor moves (WebGL; plain image if that's unavailable)
+if (!reduce && window.Liquid) {
+  const L = Liquid(teeth.querySelector('canvas'), teeth.querySelector('img').getAttribute('src'), { listen: document.querySelector('.hero'), strength: .12 });
+  L && L.ready.then(() => teeth.classList.add('live'));
+}
+
+const bgs = [...document.querySelectorAll('.panel .bg img')];
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const y = scrollY, vh = innerHeight;
+  const p = Math.min(y / vh, 1);
+  teeth.style.transform = `scale(${1 + p * .2})`;
+  teeth.style.filter = p > .01 ? `blur(${p * 10}px)` : '';
+  for (const img of bgs) {
+    const r = img.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) continue;
+    img.style.transform = `translateY(${((r.top + r.height / 2) - vh / 2) * -0.12}px)`;
+  }
+}
+if (!reduce) { addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
+
+// sideways strip buttons
+document.querySelectorAll('.strip-wrap').forEach(w => {
+  const s = w.querySelector('.strip');
+  w.querySelectorAll('button').forEach(b => b.addEventListener('click', () =>
+    s.scrollBy({ left: b.dataset.dir * s.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' })));
+});
+
+// all sound is made in the browser (no audio files). Two separate switches:
+// music (header, off until the visitor turns it on) and sticker sounds (Logos section, on).
+let actx = null, soundOn = true, musicOn = false;
+function ctx() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function toggle(btn, on, word) { btn.setAttribute('aria-pressed', on); btn.querySelector('.snd-t').textContent = word + (on ? ' on' : ' off'); }
+const sfxBtn = document.querySelector('.mat-r .snd'), musicBtn = document.querySelector('.snd-top');
+sfxBtn.addEventListener('click', () => { soundOn = !soundOn; toggle(sfxBtn, soundOn, 'Sound'); });
+musicBtn.addEventListener('click', () => { musicOn = !musicOn; toggle(musicBtn, musicOn, 'Music'); musicOn ? music.start() : music.stop(); });
+function audio() { return soundOn ? ctx() : null; }  // sticker sounds only
+// white noise, made once and reused for every little tick
+let whiteBuf = null;
+function white(a) {
+  if (!whiteBuf) {
+    whiteBuf = a.createBuffer(1, a.sampleRate * .5 | 0, a.sampleRate);
+    const d = whiteBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = a.createBufferSource(); src.buffer = whiteBuf; return src;
+}
+// one tiny adhesive tick: a few milliseconds of band-passed noise
+function tick(a, t, freq, gain) {
+  const src = white(a), bp = a.createBiquadFilter(), g = a.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.4;
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + .012);
+  src.connect(bp).connect(g).connect(a.destination); src.start(t, Math.random() * .4, .015);
+}
+// the peel: glue letting go, a fine crackle that gets denser the faster you pull
+function ripStart() {
+  const a = audio(); if (!a) return null;
+  let rate = 0;
+  const iv = setInterval(() => {
+    const n = Math.min(rate * .12, 4);   // ticks this frame
+    for (let k = 0; k < n + (Math.random() < n % 1 ? 1 : 0); k++)
+      tick(a, a.currentTime + Math.random() * .016, 1800 + Math.random() * 2600, .025 + Math.random() * .035);
+    rate *= .8;
+  }, 16);
+  return { set(speed) { rate = Math.max(rate, speed); }, stop() { clearInterval(iv); } };
+}
+// comes off the board: a quick round pop, pitch springing up
+function popSound() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(280, t); o.frequency.exponentialRampToValueAtTime(880, t + .05);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + .11);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + .12);
+  tick(a, t, 3200, .04);
+}
+// sticks back down: a short soft press, two muffled ticks
+function tackSound() {
+  const a = audio(); if (!a) return;
+  tick(a, a.currentTime, 1400, .05); tick(a, a.currentTime + .03, 900, .035);
+}
+// put down after a move: a light paper tap
+function patSound() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(140, t + .05);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + .08);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + .09);
+  tick(a, t, 2400, .03);
+}
+
+// background music: a dark drill beat played live (no audio file): eerie minor strings, a bell melody,
+// sliding 808s, skippy hats with triplet rolls, and the late drill snare. No vocals, no vinyl crackle.
+const music = (() => {
+  const BPM = 142, S16 = 60 / BPM / 4;                 // sixteenths; felt in half-time
+  // two bars per chord, F minor with the harmonic-minor C for tension
+  const CH = [
+    [41, [53, 56, 60, 65]],                            // Fm
+    [37, [53, 56, 61, 65]],                            // Db
+    [34, [53, 58, 61, 65]],                            // Bbm
+    [36, [52, 55, 60, 64]],                            // C (major: the eerie pull back to Fm)
+  ];
+  const BELL = [[72, 75, 77, 80], [72, 73, 77, 80], [70, 73, 77, 82], [72, 76, 79, 84]];
+  // 808 rhythm over two bars (step, semitones above the root); the line slides from note to note
+  const BASS = [[0, 0], [6, 0], [11, 3], [16, 0], [22, -2], [26, 0], [29, 7]];
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  let a, bus, room, timer = 0, step = 0, next = 0, sub = null;
+  function setup() {
+    a = ctx();
+    bus = a.createGain(); bus.gain.value = 0;
+    const comp = a.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    bus.connect(comp).connect(a.destination);
+    room = a.createConvolver();
+    const len = a.sampleRate * 2.2 | 0, ir = a.createBuffer(2, len, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 4; }
+    room.buffer = ir;
+    const wet = a.createGain(); wet.gain.value = .3; room.connect(wet).connect(bus);
+  }
+  function env(g, t, peak, attack, decay) {
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(.0005, t + attack + decay);
+  }
+  function strings(tones, t, dur) {                    // detuned saws, slow swell, dark filter
+    const lp = a.createBiquadFilter(), g = a.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = .5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.032, t + .6);
+    g.gain.setValueAtTime(.032, t + dur - .4); g.gain.linearRampToValueAtTime(0, t + dur);
+    lp.connect(g); g.connect(bus); g.connect(room);
+    tones.forEach(m => [-7, 7].forEach(cents => {
+      const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = cents;
+      o.connect(lp); o.start(t); o.stop(t + dur + .05);
+    }));
+  }
+  function bell(m, t) {                                // glassy and short, into the room
+    const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
+    o.frequency.value = hz(m); o2.frequency.value = hz(m) * 2.76;
+    const g2 = a.createGain(); g2.gain.value = .25;
+    env(g, t, .05, .003, .7);
+    o.connect(g); o2.connect(g2).connect(g); g.connect(bus); g.connect(room);
+    o.start(t); o2.start(t); o.stop(t + .8); o2.stop(t + .8);
+  }
+  function bass(m, t, len) {                           // one long 808 that glides to each new note
+    if (!sub) {
+      const o = a.createOscillator(), sat = a.createWaveShaper(), g = a.createGain();
+      const curve = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 3); }
+      sat.curve = curve; g.gain.value = 0;
+      o.connect(sat).connect(g).connect(bus); o.start();
+      sub = { o, g };
+    }
+    const f = hz(m);
+    sub.o.frequency.cancelScheduledValues(t);
+    sub.o.frequency.setTargetAtTime(f, t, .035);        // the slide
+    sub.g.gain.cancelScheduledValues(t);
+    sub.g.gain.setTargetAtTime(.3, t, .004);
+    sub.g.gain.setTargetAtTime(0, t + len, .12);
+  }
+  function kick(t) {
+    const o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(52, t + .06);
+    env(g, t, .3, .002, .18);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + .25);
+  }
+  function snare(t, vel = 1) {                         // crisp and bright, with a tail
+    const n = white(a), bp = a.createBiquadFilter(), g = a.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .9;
+    env(g, t, .22 * vel, .001, .16);
+    n.connect(bp).connect(g); g.connect(bus); g.connect(room); n.start(t, Math.random() * .3, .2);
+    const o = a.createOscillator(), og = a.createGain();
+    o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(190, t + .05);
+    env(og, t, .1 * vel, .001, .07); o.connect(og).connect(bus); o.start(t); o.stop(t + .1);
+  }
+  function hat(t, vel) {
+    const n = white(a), hp = a.createBiquadFilter(), g = a.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 8500;
+    env(g, t, vel, .001, .03);
+    n.connect(hp).connect(g).connect(bus); n.start(t, Math.random() * .3, .1);
+  }
+  function schedule() {
+    while (next < a.currentTime + .12) {
+      const s = step % 32, s16 = s % 16, pair = Math.floor(step / 32), ci = pair % CH.length, [root, tones] = CH[ci];
+      const t = next;
+      if (s === 0) strings(tones, t, S16 * 32);
+      // bell melody: a sparse eerie line, a little different each time
+      if ((s16 === 0 || s16 === 6 || s16 === 10) && Math.random() < .85) bell(BELL[ci][(s16 / 2 + pair) % 4 | 0], t);
+      const b = BASS.find(x => x[0] === s);
+      if (b) { const nx = BASS[BASS.indexOf(b) + 1]; bass(root - 12 + b[1], t, ((nx ? nx[0] : 32) - s) * S16 * .9); }
+      // drums: sparse kicks, drill snares on 3 and a late one, skippy hats with triplet rolls
+      if (s === 0 || s === 22 || (s === 11 && Math.random() < .5)) kick(t);
+      if (s16 === 8) snare(t);
+      if (s === 30) snare(t, .8);
+      if (s16 === 14 && Math.random() < .25) snare(t, .4);
+      const hatHits = [0, 3, 6, 8, 10, 12, 14];
+      if (hatHits.includes(s16)) hat(t, s16 % 4 === 0 ? .05 : .035);
+      if ((s === 12 || s === 28) && Math.random() < .6) [1, 2].forEach(k => hat(t + k * S16 * 2 / 3, .03));  // triplet roll
+      next += S16; step++;
+    }
+  }
+  return {
+    start() {
+      if (!a) setup();
+      if (a.state === 'suspended') a.resume();
+      if (timer) return;
+      next = a.currentTime + .1; step = 0;
+      bus.gain.cancelScheduledValues(a.currentTime); bus.gain.setTargetAtTime(.6, a.currentTime, .5);
+      timer = setInterval(schedule, 25);
+    },
+    stop() {
+      if (!a || !timer) return;
+      clearInterval(timer); timer = 0;
+      bus.gain.cancelScheduledValues(a.currentTime); bus.gain.setTargetAtTime(0, a.currentTime, .25);
+      const s = sub; sub = null; setTimeout(() => s && s.o.stop(), 1500);
+    }
+  };
+})();
+
+// peel geometry. The fold is a straight line at any angle: everything past it is mirrored over it and shows the white backing.
+// n is the unit direction the fold travels in, depth how far in from the sticker's edge (its outline, read from the art) the fold sits.
+const BIG = 4000;
+function halfPlane(n, s, keepBelow) { // the part of a huge square where dot(p, n) <= s (or >= s), clipped with one Sutherland–Hodgman pass
+  const sq = [[-BIG, -BIG], [BIG, -BIG], [BIG, BIG], [-BIG, BIG]], out = [];
+  const f = p => (p[0] * n[0] + p[1] * n[1] - s) * (keepBelow ? 1 : -1);
+  sq.forEach((p, i) => {
+    const q = sq[(i + 1) % 4], fp = f(p), fq = f(q);
+    if (fp <= 0) out.push(p);
+    if ((fp < 0) !== (fq < 0) && fp !== fq) { const k = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); }
+  });
+  return `polygon(${out.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',')})`;
+}
+function outline(st) { // points on the sticker's opaque edge, in its own pixels, read once from the art
+  if (st._pts) return st._pts;
+  const img = st.querySelector('.face img'), c = document.createElement('canvas'), N = 48;
+  c.width = c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data, w = st.offsetWidth, h = st.offsetHeight, pts = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (d[(j * N + i) * 4 + 3] > 120) pts.push([(i + .5) / N * w, (j + .5) / N * h]);
+  return st._pts = pts.length ? pts : [[0, 0], [w, 0], [w, h], [0, h]];
+}
+function setPeel(st, n, depth) {
+  const face = st.querySelector('.face'), flap = st.querySelector('.flap'), inner = flap.firstChild;
+  if (depth < .6) { face.style.clipPath = ''; flap.style.display = 'none'; return; }
+  let max = -Infinity;
+  for (const p of outline(st)) max = Math.max(max, p[0] * n[0] + p[1] * n[1]);
+  const s = max - depth;
+  face.style.clipPath = halfPlane(n, s, true);
+  inner.style.clipPath = halfPlane(n, s, false);
+  // reflection over the fold line: p' = p - 2(p·n - s)n
+  const [a, b] = n;
+  flap.style.transform = `matrix(${1 - 2 * a * a},${-2 * a * b},${-2 * a * b},${1 - 2 * b * b},${2 * s * a},${2 * s * b})`;
+  inner.style.setProperty('--ga', Math.atan2(a, -b) + 'rad');
+  flap.style.display = 'block';
+}
+
+// sticker mat. Hold a sticker and nudge the pointer: the edge behind your pull lifts and follows you round, at any angle, and lies back down
+// when you let go. Pull further and it comes off the mat and travels with you, still curled. A click with no pull opens it large.
+let zTop = 10; // not "top": that name is taken by window.top
+document.querySelectorAll('.sticker').forEach(st => {
+  const mat = st.closest('.mat, .desk'); // the sheet it lives on: the logo mat, or a desk in About
+  st.querySelector('.flap').append(document.createElement('i'));
+  let sx, sy, gx, gy, lx, ly, mode = '', moved = false, rip = null, raf = 0;
+  let n = [0, 1], depth = 0, aimN = [0, 1], aimD = 0;
+  const run = () => {
+    const k = reduce ? 1 : .2;
+    n = [n[0] + (aimN[0] - n[0]) * k, n[1] + (aimN[1] - n[1]) * k];
+    const l = Math.hypot(n[0], n[1]) || 1; n = [n[0] / l, n[1] / l];
+    depth += (aimD - depth) * k;
+    setPeel(st, n, depth);
+    const busy = Math.abs(aimD - depth) > .3 || Math.abs(aimN[0] - n[0]) + Math.abs(aimN[1] - n[1]) > .002;
+    raf = busy ? requestAnimationFrame(run) : (setPeel(st, aimN, aimD), n = aimN.slice(), depth = aimD, 0);
+  };
+  const aim = (dir, d) => {
+    const l = Math.hypot(dir[0], dir[1]);
+    if (l > 1e-3) aimN = [dir[0] / l, dir[1] / l];
+    aimD = d;
+    if (!raf) raf = requestAnimationFrame(run);
+  };
+  st.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    st.setPointerCapture(e.pointerId);
+    const r = st.getBoundingClientRect();
+    sx = lx = e.clientX; sy = ly = e.clientY;
+    gx = e.clientX - (r.left + r.width / 2); gy = e.clientY - (r.top + r.height / 2); // where on the sticker you grabbed it
+    mode = 'peel'; moved = false;
+    st.style.zIndex = ++zTop; st.classList.add('held');
+    // a press alone lifts the edge opposite your finger a little, as if the sticker tips up under it
+    n = [-gx, -gy]; const l = Math.hypot(gx, gy) || 1; n = [n[0] / l, n[1] / l]; if (!gx && !gy) n = [0, 1];
+    aim(n, Math.min(st.offsetWidth, st.offsetHeight) * .1);
+    rip = ripStart();
+  });
+  st.addEventListener('pointermove', e => {
+    if (!mode) return;
+    const speed = Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY;
+    const dx = e.clientX - sx, dy = e.clientY - sy, pull = Math.hypot(dx, dy), size = Math.min(st.offsetWidth, st.offsetHeight);
+    if (pull > 4) moved = true;
+    if (mode === 'peel') {
+      // the fold travels against the pull; the grab point keeps a little say so a small nudge doesn't flip it
+      aim([-dx - gx * .25, -dy - gy * .25], Math.min(size * .1 + pull * .75, size * .58));
+      rip && rip.set(speed);
+      if (pull > size * .8) { mode = 'drag'; rip && rip.stop(); rip = null; popSound(); } // it lets go of the mat
+    }
+    if (mode === 'drag') {
+      const m = mat.getBoundingClientRect();
+      const x = Math.min(Math.max(e.clientX - gx - m.left, 0), m.width), y = Math.min(Math.max(e.clientY - gy - m.top, 0), m.height);
+      st.style.left = x / m.width * 100 + '%'; st.style.top = y / m.height * 100 + '%';
+      // the curl keeps the angle and depth it had when it came off the mat, like a real sticker held by its corner
+    }
+  });
+  const drop = () => {
+    if (!mode) return;
+    rip && rip.stop(); rip = null;
+    (mode === 'drag' ? patSound : moved ? tackSound : () => {})();
+    mode = ''; st.classList.remove('held'); aim(aimN, 0);
+  };
+  st.addEventListener('pointerup', drop); st.addEventListener('pointercancel', drop);
+  // open on click (not pointerup) so the lightbox doesn't catch the mouseup; keyboard clicks have detail 0
+  st.addEventListener('click', e => { if (!moved || e.detail === 0) openBox(st.querySelector('.face img').src, st.dataset.label || st.dataset.name + ' logo', st, st.dataset.also); });
+});
+
+// Lottie-style viewers: hovering (or focusing) a thumbnail melts the frame into that image through rippled glass,
+// the cursor smears the image, and the thumbnails play through on their own while you're elsewhere
+document.querySelectorAll('.show').forEach(show => {
+  const stage = show.querySelector('.stage'), img = stage.querySelector('img');
+  const pos = (getComputedStyle(show).getPropertyValue('--focus').trim() || '50% 50%').split(/\s+/).map(v => parseFloat(v) / 100);
+  const L = !reduce && window.Liquid ? Liquid(stage.querySelector('canvas'), img.getAttribute('src'), { strength: .08, listen: show, focus: pos }) : null;
+  L && L.ready.then(() => stage.classList.add('live'));
+  const btns = [...show.querySelectorAll('.picks button')];
+  const go = b => {
+    if (b.getAttribute('aria-current') === 'true') return;
+    btns.forEach(x => x.toggleAttribute('aria-current', x === b));
+    b.setAttribute('aria-current', 'true');
+    img.src = b.dataset.src; img.alt = b.dataset.alt;
+    L && L.to(b.dataset.src);
+  };
+  btns.forEach(b => ['mouseenter', 'focus', 'click'].forEach(t => b.addEventListener(t, () => go(b))));
+  // the progress line's animation ending is the timer
+  show.querySelector('.picks').addEventListener('animationend', e => {
+    const i = btns.indexOf(e.target); if (i < 0) return;
+    const next = btns[(i + 1) % btns.length];
+    go(next);
+    const pk = next.parentElement; // keep it in view on narrow screens without scrolling the page
+    pk.scrollTo({ left: next.offsetLeft - (pk.clientWidth - next.offsetWidth) / 2, behavior: 'smooth' });
+  });
+});
+
+// lightbox with Esc and focus return
+const box = document.querySelector('.lightbox'), [big, big2] = box.querySelectorAll('img'), close = box.querySelector('button');
+let opener = null;
+function shut() { box.classList.remove('on'); opener && opener.focus(); }
+function openBox(src, alt, from, src2) {
+  opener = from; big.src = src; big.alt = alt;
+  big2.hidden = !src2; if (src2) { big2.src = src2; big2.alt = alt.replace(/ logo$/, '') + ' wordmark'; }
+  box.querySelector('.lb').classList.toggle('two', !!src2);
+  box.classList.add('on'); close.focus();
+}
+document.querySelectorAll('.zoom').forEach(img => {
+  img.tabIndex = 0;
+  const open = () => openBox(img.src, img.alt, img);
+  img.addEventListener('click', open);
+  img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+});
+document.querySelectorAll('.twin').forEach(t => { t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); });
+
+// streetwear cut-outs: drag them around the wall (a pop when picked up, a tap when put down); a plain click still opens them
+let cutZ = 5;
+document.querySelectorAll('.ly-wall .cut').forEach(c => {
+  let sx = 0, sy = 0, ox = 0, oy = 0, held = false, moved = false;
+  c.addEventListener('dragstart', e => e.preventDefault());
+  c.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    held = true; moved = false; sx = e.clientX; sy = e.clientY;
+    ox = parseFloat(c.style.getPropertyValue('--dx')) || 0; oy = parseFloat(c.style.getPropertyValue('--dy')) || 0;
+    c.setPointerCapture(e.pointerId);
+  });
+  c.addEventListener('pointermove', e => {
+    if (!held) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!moved && Math.hypot(dx, dy) > 5) { moved = true; c.classList.add('held'); c.style.zIndex = ++cutZ; popSound(); }
+    if (moved) { c.style.setProperty('--dx', ox + dx + 'px'); c.style.setProperty('--dy', oy + dy + 'px'); }
+  });
+  const drop = () => { if (!held) return; held = false; if (moved) { c.classList.remove('held'); patSound(); } };
+  c.addEventListener('pointerup', drop); c.addEventListener('pointercancel', drop);
+  // after a drag, swallow the click so the lightbox doesn't open
+  c.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+});
+box.addEventListener('click', e => { if (e.target.tagName !== 'IMG') shut(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on')) shut(); });
+
+// cursor light: eases toward the pointer so it trails behind
+const lamp = document.querySelector('.lamp');
+if (!reduce && matchMedia('(hover:hover)').matches) {
+  let mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; lamp.style.opacity = 1; }, { passive: true });
+  document.addEventListener('pointerleave', () => lamp.style.opacity = 0);
+  (function follow() {
+    lx += (mx - lx) * .08; ly += (my - ly) * .08;
+    // beams box is inset -20% of the viewport, so shift into its coordinates
+    lamp.style.transform = `translate(${lx + innerWidth * .2}px,${ly + innerHeight * .2}px)`;
+    requestAnimationFrame(follow);
+  })();
+}
+
+// thumbnails drop in one after another
+document.querySelectorAll('.thumbs').forEach(t => [...t.children].forEach((img, i) => img.style.setProperty('--i', i)));
+
+// letter scramble on hover for small links
+const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#/*+-_';
+document.querySelectorAll('.corner a, .foot a, .mail').forEach(a => {
+  a.classList.add('scr');
+  const nodes = [...a.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+  const orig = nodes.map(n => n.textContent);
+  let t = 0;
+  a.addEventListener('mouseenter', () => {
+    if (reduce) return;
+    let f = 0; clearInterval(t);
+    t = setInterval(() => {
+      nodes.forEach((n, k) => n.textContent = [...orig[k]].map((c, i) => c === ' ' || i < f / 2 ? c : glyphs[Math.random() * glyphs.length | 0]).join(''));
+      if (++f / 2 > Math.max(...orig.map(o => o.length))) { clearInterval(t); nodes.forEach((n, k) => n.textContent = orig[k]); }
+    }, 28);
+  });
+});
+
+// smooth, weighted scrolling (loaded from a CDN; the page scrolls normally if it fails)
+if (!reduce) {
+  const sc = document.createElement('script');
+  sc.src = 'https://unpkg.com/lenis@1.1.20/dist/lenis.min.js';
+  sc.onload = () => {
+    const lenis = new Lenis({ lerp: .09 });
+    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const el = document.querySelector(a.getAttribute('href')); if (el) { e.preventDefault(); lenis.scrollTo(el); }
+    }));
+  };
+  document.head.append(sc);
+}
+</script>
+<script>
+// the website pill shows this site's own address once it's live (not localhost)
+const sitePill = document.querySelector('.pill.site');
+if (sitePill && !/^(localhost|127\.|\[::1\]|$)/.test(location.hostname)) { sitePill.textContent = location.host; sitePill.href = location.origin; }
+</script>
+</body>
+</html>
